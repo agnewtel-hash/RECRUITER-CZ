@@ -286,10 +286,12 @@ document.querySelectorAll('.channel-choice-trigger').forEach(trigger => {
     window.recruiterCurrentLanguage = lang;
   }
   document.querySelectorAll('.language-switcher button').forEach(btn => btn.addEventListener('click', () => {
+    const changed = btn.dataset.lang !== window.recruiterCurrentLanguage;
     applyLanguage(btn.dataset.lang);
     nav.classList.remove('open');
     menuButton.setAttribute('aria-expanded','false');
     document.body.style.overflow = '';
+    if (changed) startAtTop();
   }));
   let initial = 'uk';
   try { initial = new URLSearchParams(window.location.search).get('lang') || localStorage.getItem('recruiter-language') || 'uk'; } catch {}
