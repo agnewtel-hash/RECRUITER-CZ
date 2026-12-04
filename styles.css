@@ -170,3 +170,22 @@
 
 /* Keep all four workers visible in the homepage hero on desktop, tablet and mobile. */
 .hero-bg{background-size:contain;background-position:center top;background-color:#071e33;transform:none}
+
+/* Fit the fifth language in the existing responsive header. */
+@media(min-width:901px) and (max-width:1120px){
+  .main-nav{gap:9px;font-size:12px}
+  .main-nav .nav-cta{padding:9px 10px}
+  .main-nav .language-switcher{gap:4px}
+  .main-nav .language-switcher button{width:37px;min-height:48px}
+  .main-nav .language-switcher button[data-lang="en"]{width:41px}
+  .nav-wrap .logo-space{width:54px;height:54px;flex-basis:54px}
+  .nav-wrap .brand-name{font-size:16px}
+}
+@media(max-width:500px){
+  html{scroll-padding-top:121px}
+  .nav-wrap{display:grid;grid-template-columns:1fr auto;grid-template-rows:54px 48px;gap:0 6px;height:109px}
+  .nav-wrap .brand{grid-row:1;grid-column:1}
+  .nav-wrap .menu-toggle{grid-row:1;grid-column:2}
+  .nav-wrap .mobile-language-switcher{grid-row:2;grid-column:1/-1;justify-self:center;margin:0}
+  .nav-wrap .main-nav{top:109px}
+}
