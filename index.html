@@ -12,8 +12,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=language-ro-1">
   <style>
-    .vacancy-channel-wrap{margin-bottom:26px}
-    .vacancy-channel-panel{width:100%;margin:0;padding:clamp(16px,2.5vw,28px);border:1px solid #f1b800;border-radius:17px;background:#ffc629;color:#071e33}
+    #contacts{padding-top:0}
+    #contacts .contact-grid{align-items:start}
+    .vacancy-channel-wrap{margin-bottom:12px}
+    @media(max-width:900px){#contacts .contact-grid{gap:16px}}
+    .vacancy-channel-panel{width:100%;margin:0;padding:clamp(16px,2.5vw,28px);border:1px solid #f1b800;border-top:0;border-radius:0 0 17px 17px;background:#ffc629;color:#071e33}
     .vacancy-channel-panel h3{margin:0 0 6px;font-size:clamp(19px,2vw,24px);line-height:1.2;font-weight:800}
     .vacancy-channel-panel p{margin:0;color:#142e44;font-size:clamp(14px,1.35vw,16px);line-height:1.45}
     .vacancy-channel-panel .vacancy-socials{margin:16px 0 0;gap:10px}
@@ -21,7 +24,7 @@
     .vacancy-channel-panel .vacancy-social:focus-visible{outline:2px solid #071e33;outline-offset:2px}
     .vacancy-channel-panel .vacancy-social.telegram .vacancy-social-icon{background:#087fac}
     .vacancy-channel-panel .vacancy-social.viber .vacancy-social-icon{background:#6650a7}
-    @media(max-width:480px){.vacancy-channel-wrap{margin-bottom:20px}.vacancy-channel-panel .vacancy-socials{gap:7px}}
+    @media(max-width:480px){.vacancy-channel-panel .vacancy-socials{gap:7px}}
   </style>
 </head>
 <body>
