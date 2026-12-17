@@ -248,7 +248,7 @@
   <button type="button" class="job-close" data-job-close aria-label="Закрити" data-job-close-text>×</button>
   <h2 id="job-interest-title" data-job-copy="title">Шукаю роботу</h2>
   <p data-job-copy="intro">Залиште номер і скажіть, яку роботу шукаєте.</p>
-  <form id="job-interest-form" method="post" action="https://formsubmit.co/recruitercz@seznam.cz">
+  <form id="job-interest-form" method="post" action="https://formsubmit.co/alexgalitzin@gmail.com">
     <input type="hidden" name="_subject" value="RECRUITER EU — нова заявка з сайту"><input type="hidden" name="_template" value="table">
     <label><span data-job-copy="name">Ім’я</span><input name="name" autocomplete="given-name" required maxlength="80"></label>
     <label><span data-job-copy="job">Яку роботу шукаєте?</span><textarea name="job" required maxlength="600" rows="2"></textarea></label>
@@ -284,7 +284,7 @@
     if(!String(payload.get('name')).trim()||!String(payload.get('job')).trim()||String(payload.get('phone')).replace(/[^0-9]/g,'').length<7){out.textContent=msg[2];return;}
     busy=true;send.disabled=true;out.textContent=msg[0];
     try{
-      const result=await fetch('https://formsubmit.co/ajax/recruitercz@seznam.cz',{method:'POST',headers:{Accept:'application/json'},body:payload,credentials:'omit',signal:AbortSignal.timeout(14000)});
+      const result=await fetch('https://formsubmit.co/ajax/alexgalitzin@gmail.com',{method:'POST',headers:{Accept:'application/json'},body:payload,credentials:'omit',signal:AbortSignal.timeout(14000)});
       const data=await result.json();
       if(!result.ok||!(data.success===true||data.success==='true')||/activat|confirm.*email/i.test(String(data.message)))throw Error('Submission not confirmed');
       form.reset();out.textContent=msg[1];
