@@ -248,12 +248,13 @@
   <button type="button" class="job-close" data-job-close aria-label="Закрити" data-job-close-text>×</button>
   <h2 id="job-interest-title" data-job-copy="title">Шукаю роботу</h2>
   <p data-job-copy="intro">Залиште номер і скажіть, яку роботу шукаєте.</p>
-  <form id="job-interest-form" method="post">
+  <form id="job-interest-form" method="post" action="https://formsubmit.co/recruitercz@seznam.cz">
+    <input type="hidden" name="_subject" value="RECRUITER EU — нова заявка з сайту"><input type="hidden" name="_template" value="table">
     <label><span data-job-copy="name">Ім’я</span><input name="name" autocomplete="given-name" required maxlength="80"></label>
     <label><span data-job-copy="job">Яку роботу шукаєте?</span><textarea name="job" required maxlength="600" rows="2"></textarea></label>
     <label><span data-job-copy="phone">Номер телефону</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30"></label>
     <label><span data-job-copy="email">E-mail (необов’язково)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
-    <p class="job-notice" data-job-copy="notice">Не додавайте документів. Контакт потрібен, щоб відповісти на ваш запит про роботу.</p>
+    <p class="job-notice" data-job-copy="notice">Не додавайте документів. Заявка надсилається через FormSubmit на пошту RECRUITER EU.</p>
     <button class="btn btn-primary" type="submit" data-job-copy="submit">Надіслати заявку</button>
     <p id="job-interest-status" role="status"></p>
   </form>
@@ -264,11 +265,32 @@
   const keys=['title','intro','name','job','phone','email','notice','submit','test','close'];
   const modal=document.getElementById('job-interest'),form=document.getElementById('job-interest-form'),out=document.getElementById('job-interest-status');
   const phrases=()=>Object.fromEntries(keys.map((k,i)=>[k,(ui[document.documentElement.lang]||ui.uk)[i]]));
-  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);if(out.textContent)out.textContent=copy.test;}
+  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);if(!modal.open)out.textContent='';}
   new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});update();
   document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{out.textContent='';modal.showModal();}));
   modal.querySelector('[data-job-close]').addEventListener('click',()=>modal.close());
-  form.addEventListener('submit',e=>{e.preventDefault();out.textContent=phrases().test;});
+  const resultText={
+    uk:['Надсилаємо…','Заявку надіслано.','Не вдалося підтвердити надсилання. Спробуйте пізніше або зателефонуйте нам.'],
+    cs:['Odesíláme…','Žádost byla odeslána.','Odeslání se nepodařilo potvrdit. Zkuste to později nebo nám zavolejte.'],
+    pl:['Wysyłamy…','Zgłoszenie wysłano.','Nie udało się potwierdzić wysłania. Spróbuj później lub zadzwoń.'],
+    en:['Sending…','Application sent.','We could not confirm submission. Try again later or call us.'],
+    ro:['Se trimite…','Cererea a fost trimisă.','Trimiterea nu a putut fi confirmată. Încearcă mai târziu sau sună-ne.']
+  };
+  let busy=false;
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(busy)return;
+    const send=form.querySelector('button[type=submit]'), msg=resultText[document.documentElement.lang]||resultText.uk;
+    const payload=new FormData(form);
+    if(!String(payload.get('name')).trim()||!String(payload.get('job')).trim()||String(payload.get('phone')).replace(/[^0-9]/g,'').length<7){out.textContent=msg[2];return;}
+    busy=true;send.disabled=true;out.textContent=msg[0];
+    try{
+      const result=await fetch('https://formsubmit.co/ajax/recruitercz@seznam.cz',{method:'POST',headers:{Accept:'application/json'},body:payload,credentials:'omit',signal:AbortSignal.timeout(14000)});
+      const data=await result.json();
+      if(!result.ok||!(data.success===true||data.success==='true')||/activat|confirm.*email/i.test(String(data.message)))throw Error('Submission not confirmed');
+      form.reset();out.textContent=msg[1];
+    }catch{out.textContent=msg[2];}
+    finally{busy=false;send.disabled=false;}
+  });
 })();
 </script>
 </body>
