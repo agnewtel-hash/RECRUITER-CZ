@@ -41,6 +41,11 @@
 #job-interest .job-notice{font-size:14px}
 #job-interest [role="status"]{margin:8px 0;color:var(--blue)}
 #job-interest{overflow-y:auto;overscroll-behavior:contain}
+#job-interest .job-phone-fields{display:grid;grid-template-columns:minmax(105px,126px) minmax(0,1fr);gap:10px}
+#job-interest select{width:100%;min-height:44px;border:1px solid #8396a4;border-radius:8px;padding:8px 7px;background:#fff;color:var(--navy);font:inherit;font-size:16px}
+#job-interest select:focus-visible{outline:3px solid #197bc2;outline-offset:3px}
+#job-interest #job-phone-hint{margin:0 0 12px;color:var(--muted)}
+@media(max-width:365px){#job-interest .job-phone-fields{grid-template-columns:106px minmax(0,1fr);gap:7px}}
 #job-interest :is(input,textarea){display:block;font-size:16px;touch-action:manipulation;user-select:text;-webkit-user-select:text;background:#fff;color:var(--navy)}
 #job-interest button[type=submit]{touch-action:manipulation}
 #job-interest [role="status"]:empty{display:none}
@@ -257,7 +262,20 @@
     <input type="hidden" name="_subject" value="RECRUITER EU — нова заявка з сайту"><input type="hidden" name="_template" value="table">
     <label><span data-job-copy="name">Ім’я</span><input name="name" autocomplete="given-name" required maxlength="80"></label>
     <label><span data-job-copy="job">Яку роботу шукаєте?</span><textarea name="job" required maxlength="600" rows="2"></textarea></label>
-    <label><span data-job-copy="phone">Номер телефону</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="7" maxlength="30"></label>
+    <div class="job-phone-fields">
+      <label><span id="job-phone-code-label">Код країни</span>
+        <select name="phone_code" autocomplete="tel-country-code" required>
+          <option value="" id="job-code-placeholder" selected>Оберіть код</option>
+          <option value="+380">🇺🇦 +380</option>
+          <option value="+420">🇨🇿 +420</option>
+          <option value="+48">🇵🇱 +48</option>
+          <option value="+421">🇸🇰 +421</option>
+          <option value="+49">🇩🇪 +49</option>
+        </select>
+      </label>
+      <label><span data-job-copy="phone">Номер телефону</span><input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required minlength="7" maxlength="30" aria-describedby="job-phone-hint"></label>
+    </div>
+    <p id="job-phone-hint" class="job-notice">Оберіть код країни та введіть номер без коду.</p>
     <label><span data-job-copy="email">E-mail (необов’язково)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
     <p class="job-notice" data-job-copy="notice">Не додавайте документів. Заявка надсилається через FormSubmit на пошту RECRUITER EU.</p>
     <button class="btn btn-primary" type="submit" data-job-copy="submit">Надіслати заявку</button>
@@ -269,8 +287,27 @@
   const ui={"uk":["Шукаю роботу","Залиште номер і скажіть, яку роботу шукаєте.","Ім’я","Яку роботу шукаєте?","Номер телефону","E-mail (необов’язково)","Не додавайте документів. Контакт потрібен, щоб відповісти на ваш запит про роботу.","Надіслати заявку","Це тестовий режим. Дані не надіслано.","Закрити"],"cs":["Hledám práci","Nechte telefon a napište, jakou práci hledáte.","Jméno","Jakou práci hledáte?","Telefon","E-mail (nepovinný)","Nevkládejte doklady. Kontakt slouží k odpovědi na váš dotaz ohledně práce.","Odeslat žádost","Toto je zkušební režim. Údaje nebyly odeslány.","Zavřít"],"pl":["Szukam pracy","Zostaw numer telefonu i napisz, jakiej pracy szukasz.","Imię","Jakiej pracy szukasz?","Telefon","E-mail (opcjonalnie)","Nie dodawaj dokumentów. Kontakt służy do odpowiedzi na zapytanie o pracę.","Wyślij zgłoszenie","To tryb testowy. Dane nie zostały wysłane.","Zamknij"],"en":["I’m looking for work","Leave your phone number and tell us what kind of work you’re looking for.","Name","What kind of work are you looking for?","Phone number","Email (optional)","Do not include documents. We use your contact details to respond to your job inquiry.","Send application","This is a test. Your details were not sent.","Close"],"ro":["Caut un loc de muncă","Lasă numărul de telefon și spune-ne ce fel de muncă cauți.","Prenume","Ce fel de muncă cauți?","Telefon","E-mail (opțional)","Nu include documente. Folosim datele de contact pentru a răspunde la solicitarea ta.","Trimite cererea","Acesta este un test. Datele nu au fost trimise.","Închide"]};
   const keys=['title','intro','name','job','phone','email','notice','submit','test','close'];
   const modal=document.getElementById('job-interest'),form=document.getElementById('job-interest-form'),out=document.getElementById('job-interest-status');
+
+  const localePhones={
+    uk:['Код країни','Оберіть код','Оберіть код країни та введіть номер без коду.'],
+    cs:['Předvolba','Zvolte kód','Vyberte předvolbu a zadejte číslo bez předvolby.'],
+    pl:['Kod kraju','Wybierz kod','Wybierz kod kraju i wpisz numer bez tego kodu.'],
+    en:['Country code','Select code','Choose the country code and enter the rest of the phone number.'],
+    ro:['Prefix de țară','Alege prefixul','Alege prefixul de țară și introdu restul numărului.']
+  };
+  const code=form.elements.phone_code, phone=form.elements.phone;
+  const prefixes=['+380','+420','+421','+48','+49'];
+  function splitInternational(){
+    const raw=phone.value.trim();
+    if(!/^\+|^00/.test(raw))return;
+    const full='+'+raw.replace(/^00/,'').replace(/\D/g,'');
+    const prefix=prefixes.find(p=>full.startsWith(p)&&full.length-p.length>=7);
+    if(prefix){code.value=prefix;phone.value=full.slice(prefix.length);}
+  }
+  phone.addEventListener('change',splitInternational);
+  phone.addEventListener('input',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertReplacementText')splitInternational();});
   const phrases=()=>Object.fromEntries(keys.map((k,i)=>[k,(ui[document.documentElement.lang]||ui.uk)[i]]));
-  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);}
+  function update(){const [label,placeholder,hint]=localePhones[document.documentElement.lang]||localePhones.uk;document.getElementById('job-phone-code-label').textContent=label;document.getElementById('job-code-placeholder').textContent=placeholder;document.getElementById('job-phone-hint').textContent=hint;const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);}
   new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});update();
   document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{if(!modal.open)modal.showModal();}));
   modal.querySelector('[data-job-close]').addEventListener('click',()=>modal.close());
@@ -288,11 +325,16 @@
     e.preventDefault();
     if(sending)return;
     const message=messages[document.documentElement.lang]||messages.uk;
-    const data=new FormData(form);
-    if(String(data.get('phone')||'').replace(/\D/g,'').length<7){
-      out.textContent=message[3];form.elements.phone.focus();return;
+    splitInternational();
+    const data=new FormData(form), snapshot=JSON.stringify([...data]);
+    const prefix=String(data.get('phone_code')||'');
+    const typed=String(data.get('phone')||'').trim();
+    let local=typed.replace(/\D/g,'');
+    if(prefix==='+380'&&/^0\d{9}$/.test(local))local=local.slice(1);
+    if(!prefixes.includes(prefix)||!/^\d[\d ()\-.]*$/.test(typed)||local.length<7||prefix.length+local.length>16){
+      out.textContent=message[3];phone.focus();return;
     }
-    const snapshot=JSON.stringify([...data]);
+    data.delete('phone_code');data.set('phone',prefix+local);
     const endpoint=new URL(form.action);
     endpoint.pathname='/ajax'+endpoint.pathname;
     const controller=new AbortController();
