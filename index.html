@@ -40,6 +40,11 @@
 #job-interest .job-close{float:right;background:#eef3f6;color:var(--navy);width:44px;height:44px;font-size:26px}
 #job-interest .job-notice{font-size:14px}
 #job-interest [role="status"]{margin:8px 0;color:var(--blue)}
+#job-interest{overflow-y:auto;overscroll-behavior:contain}
+#job-interest :is(input,textarea){display:block;font-size:16px;touch-action:manipulation;user-select:text;-webkit-user-select:text;background:#fff;color:var(--navy)}
+#job-interest button[type=submit]{touch-action:manipulation}
+#job-interest [role="status"]:empty{display:none}
+@media(max-width:620px){#job-interest{max-height:calc(100dvh - 24px);margin-top:12px;margin-bottom:auto}}
 @media(max-width:760px){.hero-actions{flex-wrap:wrap}.job-interest-button{margin-inline-start:0;flex-basis:100%}}
 </style>
 </head>
@@ -256,7 +261,7 @@
     <label><span data-job-copy="email">E-mail (необов’язково)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
     <p class="job-notice" data-job-copy="notice">Не додавайте документів. Заявка надсилається через FormSubmit на пошту RECRUITER EU.</p>
     <button class="btn btn-primary" type="submit" data-job-copy="submit">Надіслати заявку</button>
-    <p id="job-interest-status" role="status"></p>
+    <p id="job-interest-status" role="status" aria-live="polite"></p>
   </form>
 </dialog>
 <script>
@@ -265,10 +270,45 @@
   const keys=['title','intro','name','job','phone','email','notice','submit','test','close'];
   const modal=document.getElementById('job-interest'),form=document.getElementById('job-interest-form'),out=document.getElementById('job-interest-status');
   const phrases=()=>Object.fromEntries(keys.map((k,i)=>[k,(ui[document.documentElement.lang]||ui.uk)[i]]));
-  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);if(!modal.open)out.textContent='';}
+  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);}
   new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});update();
-  document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{out.textContent='';modal.showModal();}));
+  document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{if(!modal.open)modal.showModal();}));
   modal.querySelector('[data-job-close]').addEventListener('click',()=>modal.close());
+  const messages = {
+    uk:['Надсилаємо заявку…','Заявку надіслано.','Не вдалося підтвердити надсилання. Ваші дані залишилися у формі. Спробуйте пізніше.','Введіть номер телефону (не менше 7 цифр).'],
+    cs:['Odesíláme žádost…','Žádost byla odeslána.','Odeslání se nepodařilo potvrdit. Údaje zůstaly ve formuláři. Zkuste to později.','Zadejte telefonní číslo (nejméně 7 číslic).'],
+    pl:['Wysyłamy zgłoszenie…','Zgłoszenie wysłano.','Nie udało się potwierdzić wysłania. Dane pozostały w formularzu. Spróbuj później.','Wpisz numer telefonu (co najmniej 7 cyfr).'],
+    en:['Sending application…','Application sent.','Submission could not be confirmed. Your details are still in the form. Try again later.','Enter a phone number with at least 7 digits.'],
+    ro:['Se trimite cererea…','Cererea a fost trimisă.','Trimiterea nu a putut fi confirmată. Datele au rămas în formular. Încearcă mai târziu.','Introdu un număr de telefon cu cel puțin 7 cifre.']
+  };
+  const submit=form.querySelector('button[type="submit"]');
+  let sending=false;
+  form.addEventListener('input',()=>{if(!sending)out.textContent='';});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(sending)return;
+    const message=messages[document.documentElement.lang]||messages.uk;
+    const data=new FormData(form);
+    if(String(data.get('phone')||'').replace(/\D/g,'').length<7){
+      out.textContent=message[3];form.elements.phone.focus();return;
+    }
+    const snapshot=JSON.stringify([...data]);
+    const endpoint=new URL(form.action);
+    endpoint.pathname='/ajax'+endpoint.pathname;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    sending=true;submit.disabled=true;out.textContent=message[0];
+    try{
+      const response=await fetch(endpoint.href,{method:'POST',headers:{Accept:'application/json'},body:data,credentials:'omit',signal:controller.signal});
+      const result=await response.json();
+      const confirmation=String(result.message||'');
+      if(!response.ok||!(result.success===true||result.success==='true')||/activat|needs? confirmation|confirm your|pending/i.test(confirmation))throw new Error('Unconfirmed');
+      if(JSON.stringify([...new FormData(form)])===snapshot)form.reset();
+      out.textContent=message[1];
+    }catch{out.textContent=message[2];}
+    finally{clearTimeout(timer);sending=false;submit.disabled=false;}
+  });
+
 
 })();
 </script>
