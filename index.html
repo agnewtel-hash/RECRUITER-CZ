@@ -26,16 +26,20 @@
     .vacancy-channel-panel .vacancy-social.viber .vacancy-social-icon{background:#6650a7}
     @media(max-width:480px){.vacancy-channel-panel .vacancy-socials{gap:7px}}
   </style>
-<style id="job-interest-style">
-.job-interest-button{margin-inline-start:auto;border:0;border-radius:13px;min-height:44px}
+<style>
+.job-interest-button{margin-inline-start:auto;border:0;border-radius:13px;cursor:pointer;min-height:44px}
 .job-interest-social{background:var(--navy);color:#fff}
-.job-interest-button:focus-visible,#job-interest :is(button,a):focus-visible{outline:3px solid #197bc2;outline-offset:3px}
-#job-interest{border:0;border-radius:22px;width:min(34rem,calc(100% - 24px));padding:clamp(18px,5vw,36px);color:var(--navy);box-shadow:0 24px 80px #071e3366}
+.job-interest-button:focus-visible,#job-interest :is(button,input,textarea):focus-visible{outline:3px solid #197bc2;outline-offset:3px}
+#job-interest{border:0;border-radius:22px;width:min(34rem,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:clamp(18px,5vw,36px);color:var(--navy);box-shadow:0 24px 80px #071e3366}
 #job-interest::backdrop{background:#071e33b0}
-#job-interest h2{font-size:clamp(24px,6vw,36px);margin:0 3rem 12px 0}
-#job-interest .job-close{float:right;background:#eef3f6;color:var(--navy);width:44px;height:44px;border:0;border-radius:9px;cursor:pointer;font-size:26px}
-#job-interest .job-contacts{display:flex;flex-wrap:wrap;gap:8px}
-#job-interest .job-contacts a{border-radius:8px}
+#job-interest h2{font-size:clamp(24px,6vw,36px);margin:0 3rem 10px 0}
+#job-interest label{display:grid;gap:4px;margin:12px 0;font-weight:700}
+#job-interest :is(input,textarea){width:100%;border:1px solid #8396a4;border-radius:8px;padding:8px 12px;font:inherit;min-height:44px}
+#job-interest textarea{resize:vertical}
+#job-interest button{cursor:pointer;border:0;border-radius:9px}
+#job-interest .job-close{float:right;background:#eef3f6;color:var(--navy);width:44px;height:44px;font-size:26px}
+#job-interest .job-notice{font-size:14px}
+#job-interest [role="status"]{margin:8px 0;color:var(--blue)}
 @media(max-width:760px){.hero-actions{flex-wrap:wrap}.job-interest-button{margin-inline-start:0;flex-basis:100%}}
 </style>
 </head>
@@ -70,7 +74,7 @@
         <div class="hero-actions">
           <a class="btn btn-primary" href="#vacancies">Переглянути вакансії <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#employers">Знайти працівників</a>
-          <a class="btn job-interest-button btn-primary" href="tel:+420774178900" data-job-open aria-haspopup="dialog"><span data-interest-copy="0">Шукаю роботу</span></a>
+          <button class="btn job-interest-button btn-primary" type="button" data-job-open aria-haspopup="dialog"><span data-job-copy="title">Шукаю роботу</span></button>
         </div>
         <div class="hero-trust" aria-label="Переваги">
           <span><b>10</b> напрямів роботи</span>
@@ -157,7 +161,7 @@
             <a class="vacancy-social viber" href="https://invite.viber.com/?g2=AQA3bhbA5G6rPlNubzm1%2B5437977ThaTOvlOCEpkALLqwC5fVQCvO8iiJjsHHYta" target="_blank" rel="noopener noreferrer">
               <span class="vacancy-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.5c0 3-2.3 5.2-5.3 5.6H9.4L5 21v-3.8A5.2 5.2 0 0 1 3 13V9a5.9 5.9 0 0 1 5.9-5.9h5.5A6.1 6.1 0 0 1 20.5 9v3.5Z"/><path d="M7.5 8c0 3.8 3.1 6.8 6.9 7l1.5-1.5-2.5-1.4-1.2 1a5.7 5.7 0 0 1-2.8-2.8l1-1.2L9 6.6 7.5 8ZM13.4 6.4a4.2 4.2 0 0 1 4.1 4.1m-4.1-2.1a2.1 2.1 0 0 1 2.1 2.1"/></svg></span><span>Viber</span>
             </a>
-            <a class="btn job-interest-button job-interest-social" href="tel:+420774178900" data-job-open aria-haspopup="dialog"><span data-interest-copy="0">Шукаю роботу</span></a>
+            <button class="btn job-interest-button job-interest-social" type="button" data-job-open aria-haspopup="dialog"><span data-job-copy="title">Шукаю роботу</span></button>
           </div>
         </section>
       </div>
@@ -241,35 +245,31 @@
   </dialog>
   <script src="script.js?v=brand-eu-1"></script>
 <dialog id="job-interest" aria-labelledby="job-interest-title">
-  <button type="button" class="job-close" data-job-close aria-label="Закрити">×</button>
-  <h2 id="job-interest-title" data-interest-copy="0">Шукаю роботу</h2>
-  <p data-interest-copy="1">Онлайн-заявки ще не приймаємо. Щоб дізнатися про роботу, зателефонуйте нам:</p>
-  <div class="job-contacts">
-    <a class="btn btn-primary" href="tel:+420774178900">+420 774 178 900</a>
-    <a class="btn btn-primary" href="tel:+380505159060">+380 50 515 9060</a>
-  </div>
+  <button type="button" class="job-close" data-job-close aria-label="Закрити" data-job-close-text>×</button>
+  <h2 id="job-interest-title" data-job-copy="title">Шукаю роботу</h2>
+  <p data-job-copy="intro">Залиште номер і скажіть, яку роботу шукаєте.</p>
+  <form id="job-interest-form" method="post" action="https://formsubmit.co/cecda553516360df9a54d4141ded1969">
+    <input type="hidden" name="_subject" value="RECRUITER EU — нова заявка з сайту"><input type="hidden" name="_template" value="table">
+    <label><span data-job-copy="name">Ім’я</span><input name="name" autocomplete="given-name" required maxlength="80"></label>
+    <label><span data-job-copy="job">Яку роботу шукаєте?</span><textarea name="job" required maxlength="600" rows="2"></textarea></label>
+    <label><span data-job-copy="phone">Номер телефону</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="7" maxlength="30"></label>
+    <label><span data-job-copy="email">E-mail (необов’язково)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
+    <p class="job-notice" data-job-copy="notice">Не додавайте документів. Заявка надсилається через FormSubmit на пошту RECRUITER EU.</p>
+    <button class="btn btn-primary" type="submit" data-job-copy="submit">Надіслати заявку</button>
+    <p id="job-interest-status" role="status"></p>
+  </form>
 </dialog>
-<script id="job-interest-js">
+<script>
 (() => {
-  const copy = {
-    uk:['Шукаю роботу','Онлайн-заявки ще не приймаємо. Щоб дізнатися про роботу, зателефонуйте нам:','Закрити'],
-    cs:['Hledám práci','Online žádosti zatím nepřijímáme. Pokud hledáte práci, zavolejte nám:','Zavřít'],
-    pl:['Szukam pracy','Nie przyjmujemy jeszcze zgłoszeń online. Jeśli szukasz pracy, zadzwoń:','Zamknij'],
-    en:['I’m looking for work','We are not accepting online applications yet. To ask about work, call us:','Close'],
-    ro:['Caut un loc de muncă','Nu primim încă cereri online. Pentru informații despre locuri de muncă, sună-ne:','Închide']
-  };
-  const dialog=document.querySelector('#job-interest'),close=dialog.querySelector('[data-job-close]');
-  const refresh=()=>{
-    const words=copy[document.documentElement.lang]||copy.uk;
-    document.querySelectorAll('[data-interest-copy]').forEach(node=>{node.textContent=words[Number(node.dataset.interestCopy)];});
-    close.setAttribute('aria-label',words[2]);
-  };
-  document.querySelectorAll('[data-job-open]').forEach(link=>link.addEventListener('click',e=>{
-    if(typeof dialog.showModal!=='function')return;
-    e.preventDefault();if(!dialog.open)dialog.showModal();
-  }));
-  close.addEventListener('click',()=>dialog.close());
-  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});refresh();
+  const ui={"uk":["Шукаю роботу","Залиште номер і скажіть, яку роботу шукаєте.","Ім’я","Яку роботу шукаєте?","Номер телефону","E-mail (необов’язково)","Не додавайте документів. Контакт потрібен, щоб відповісти на ваш запит про роботу.","Надіслати заявку","Це тестовий режим. Дані не надіслано.","Закрити"],"cs":["Hledám práci","Nechte telefon a napište, jakou práci hledáte.","Jméno","Jakou práci hledáte?","Telefon","E-mail (nepovinný)","Nevkládejte doklady. Kontakt slouží k odpovědi na váš dotaz ohledně práce.","Odeslat žádost","Toto je zkušební režim. Údaje nebyly odeslány.","Zavřít"],"pl":["Szukam pracy","Zostaw numer telefonu i napisz, jakiej pracy szukasz.","Imię","Jakiej pracy szukasz?","Telefon","E-mail (opcjonalnie)","Nie dodawaj dokumentów. Kontakt służy do odpowiedzi na zapytanie o pracę.","Wyślij zgłoszenie","To tryb testowy. Dane nie zostały wysłane.","Zamknij"],"en":["I’m looking for work","Leave your phone number and tell us what kind of work you’re looking for.","Name","What kind of work are you looking for?","Phone number","Email (optional)","Do not include documents. We use your contact details to respond to your job inquiry.","Send application","This is a test. Your details were not sent.","Close"],"ro":["Caut un loc de muncă","Lasă numărul de telefon și spune-ne ce fel de muncă cauți.","Prenume","Ce fel de muncă cauți?","Telefon","E-mail (opțional)","Nu include documente. Folosim datele de contact pentru a răspunde la solicitarea ta.","Trimite cererea","Acesta este un test. Datele nu au fost trimise.","Închide"]};
+  const keys=['title','intro','name','job','phone','email','notice','submit','test','close'];
+  const modal=document.getElementById('job-interest'),form=document.getElementById('job-interest-form'),out=document.getElementById('job-interest-status');
+  const phrases=()=>Object.fromEntries(keys.map((k,i)=>[k,(ui[document.documentElement.lang]||ui.uk)[i]]));
+  function update(){const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);if(!modal.open)out.textContent='';}
+  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});update();
+  document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{out.textContent='';modal.showModal();}));
+  modal.querySelector('[data-job-close]').addEventListener('click',()=>modal.close());
+
 })();
 </script>
 </body>
