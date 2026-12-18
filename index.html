@@ -277,6 +277,7 @@
     </div>
     <p id="job-phone-hint" class="job-notice">Оберіть код країни та введіть номер без коду.</p>
     <label><span data-job-copy="email">E-mail (необов’язково)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
+    <label><span id="job-additional-label">Додаткова інформація (необов’язково)</span><textarea name="additional_information" maxlength="1000" rows="3"></textarea></label>
     <p class="job-notice" data-job-copy="notice">Не додавайте документів. Заявка надсилається через FormSubmit на пошту RECRUITER EU.</p>
     <button class="btn btn-primary" type="submit" data-job-copy="submit">Надіслати заявку</button>
     <p id="job-interest-status" role="status" aria-live="polite"></p>
@@ -306,8 +307,9 @@
   }
   phone.addEventListener('change',splitInternational);
   phone.addEventListener('input',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertReplacementText')splitInternational();});
+  const additionalLabels={"uk":"Додаткова інформація (необов’язково)","cs":"Doplňující informace (nepovinné)","pl":"Dodatkowe informacje (opcjonalnie)","en":"Additional information (optional)","ro":"Informații suplimentare (opțional)"};
   const phrases=()=>Object.fromEntries(keys.map((k,i)=>[k,(ui[document.documentElement.lang]||ui.uk)[i]]));
-  function update(){const [label,placeholder,hint]=localePhones[document.documentElement.lang]||localePhones.uk;document.getElementById('job-phone-code-label').textContent=label;document.getElementById('job-code-placeholder').textContent=placeholder;document.getElementById('job-phone-hint').textContent=hint;const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);}
+  function update(){document.getElementById("job-additional-label").textContent=additionalLabels[document.documentElement.lang]||additionalLabels.uk;const [label,placeholder,hint]=localePhones[document.documentElement.lang]||localePhones.uk;document.getElementById('job-phone-code-label').textContent=label;document.getElementById('job-code-placeholder').textContent=placeholder;document.getElementById('job-phone-hint').textContent=hint;const copy=phrases();document.querySelectorAll('[data-job-copy]').forEach(n=>n.textContent=copy[n.dataset.jobCopy]);modal.querySelector('[data-job-close]').setAttribute('aria-label',copy.close);}
   new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});update();
   document.querySelectorAll('[data-job-open]').forEach(button=>button.addEventListener('click',()=>{if(!modal.open)modal.showModal();}));
   modal.querySelector('[data-job-close]').addEventListener('click',()=>modal.close());
