@@ -293,7 +293,18 @@ document.querySelectorAll('.channel-choice-trigger').forEach(trigger => {
     document.body.style.overflow = '';
     if (changed) startAtTop();
   }));
-  let initial = 'uk';
-  try { initial = new URLSearchParams(window.location.search).get('lang') || localStorage.getItem('recruiter-language') || 'uk'; } catch {}
+  const supportedLanguages = ['uk','cs','pl','en','ro'];
+  function preferredLanguage(languages, fallback) {
+    return [...languages, fallback]
+      .map(value => String(value || '').toLowerCase().split(/[-_]/)[0])
+      .find(value => supportedLanguages.includes(value)) || 'uk';
+  }
+  let requested = null;
+  let saved = null;
+  try { requested = new URLSearchParams(window.location.search).get('lang'); } catch {}
+  try { saved = localStorage.getItem('recruiter-language'); } catch {}
+  const initial = supportedLanguages.includes(requested) ? requested
+    : supportedLanguages.includes(saved) ? saved
+    : preferredLanguage(navigator.languages || [], navigator.language);
   applyLanguage(initial);
 })();
