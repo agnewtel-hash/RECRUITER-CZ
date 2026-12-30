@@ -55,6 +55,7 @@
 <!-- RECRUITER EU seasonal snow: decorative only -->
 <style id="seasonal-snow-style">
   .seasonal-snow{position:fixed;inset:0;z-index:900;overflow:hidden;pointer-events:none;user-select:none;contain:strict}
+  .seasonal-snow[hidden]{display:none!important}
   .seasonal-snow i{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 2px 0.6px rgba(128,168,196,.46);opacity:var(--alpha);animation:recruiter-snowfall var(--duration) linear var(--delay) infinite;pointer-events:none}
   @keyframes recruiter-snowfall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),calc(50vh + 8px),0)}100%{transform:translate3d(0,calc(100vh + 24px),0)}}
   @media(max-width:600px){.seasonal-snow i:nth-child(n+16){display:none}}
@@ -306,7 +307,7 @@
 })();
 </script>
 <!-- Seasonal snow overlay; no interactive elements -->
-<div class="seasonal-snow" aria-hidden="true">
+<div class="seasonal-snow" aria-hidden="true" hidden>
   <i style="--x:7.4%;--size:3px;--duration:12s;--delay:-0.5s;--drift:12px;--alpha:0.38"></i>
   <i style="--x:44.4%;--size:5px;--duration:19s;--delay:-13.5s;--drift:-29px;--alpha:0.46"></i>
   <i style="--x:81.4%;--size:7px;--duration:15s;--delay:-11.5s;--drift:46px;--alpha:0.53"></i>
@@ -336,5 +337,19 @@
   <i style="--x:69.4%;--size:5px;--duration:18s;--delay:-14.5s;--drift:22px;--alpha:0.46"></i>
   <i style="--x:6.4%;--size:3px;--duration:14s;--delay:-1.5s;--drift:-39px;--alpha:0.53"></i>
 </div>
+<script id="seasonal-snow-calendar">
+(() => {
+  const snow = document.querySelector('.seasonal-snow');
+  if (!snow) return;
+  const monthInPrague = new Intl.DateTimeFormat('en-US', {timeZone:'Europe/Prague',month:'numeric'});
+  function updateSnowSeason() {
+    const month = Number(monthInPrague.format(new Date()));
+    snow.hidden = month !== 12 && month !== 1 && month !== 2;
+  }
+  updateSnowSeason();
+  document.addEventListener('visibilitychange', updateSnowSeason);
+  setInterval(updateSnowSeason, 60000);
+})();
+</script>
 </body>
 </html>
